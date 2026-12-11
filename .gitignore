@@ -1,0 +1,9 @@
+**/node_modules/
+**/dist/
+**/coverage/
+**/.env
+**/.env.*
+!**/.env.example
+*.log
+
+/backend/src/scripts/backup_test_records_22.json

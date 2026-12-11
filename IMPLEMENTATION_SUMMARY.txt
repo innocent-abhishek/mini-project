@@ -1,0 +1,194 @@
+================================================================================
+PATENTFIND - IMPLEMENTATION SUMMARY
+================================================================================
+
+Project Root: c:\Users\Deepti Patil\Desktop\mini project\updated
+Database:     PostgreSQL 18 (database: patentfind)
+Backend:      Node.js + Express + TypeScript (Port 5000)
+Frontend:     React 18 + TypeScript + Vite + Tailwind CSS (Port 5173)
+
+--------------------------------------------------------------------------------
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+PatentFind is a full-stack patent discovery, search, and administration
+platform supporting 18,158+ patent records and 105,713 indexed search terms.
+It provides role-based workspaces for Students, Researchers, Attorneys, and
+Administrators, backed by a custom persistent inverted-index Boolean search
+engine with multi-process child worker execution and PostgreSQL 18 persistence.
+
+--------------------------------------------------------------------------------
+2. AUTHENTICATION, AUTHORIZATION & SECURITY
+--------------------------------------------------------------------------------
+Implemented across backend/src/controllers/authController.ts,
+backend/src/services/authService.ts, backend/src/middleware/authenticate.ts,
+and backend/src/validation/authSchemas.ts:
+
+- Role-Based Stakeholder Registration & Accounts:
+  * Supports STUDENT, RESEARCHER, and ATTORNEY registration with role-specific
+    profile validation (stored in users.role_specific_details JSONB).
+  * Public registration blocks ADMIN creation; admins are provisioned via
+    backend/src/scripts/bootstrapAdmin.ts or updateAdminCredentials.ts.
+- Password & Session Security:
+  * Argon2id password hashing (memoryCost: 65536, timeCost: 3, parallelism: 4).
+  * Short-lived JWT access tokens (15m) + rotating opaque refresh tokens (30d)
+    stored as SHA-256 hashes in refresh_sessions with HTTP-only cookies and
+    token-reuse detection (revokes all sessions for the user on reuse).
+- Security Questions & Password Recovery:
+  * 5 distinct predefined security questions per user (out of 10 predefined
+    questions), normalized and hashed with Argon2id in user_security_questions.
+  * Self-service password reset via security-question verification and
+    single-use time-limited tokens (password_reset_tokens).
+- Email Verification & Rate Limiting:
+  * Email verification tokens (email_verification_tokens) and optional SMTP
+    notifications (nodemailer) with dev-mode auto-activation toggle
+    (REQUIRE_EMAIL_VERIFICATION).
+  * Helmet security headers, CORS with credentials, Zod request validation,
+    and per-route rate limiters (auth, strict recovery, registration, search,
+    spellcheck, admin).
+- Audit Logging:
+  * Persistent audit trail in audit_logs for registrations, logins, failures,
+    password resets, security question updates, patent creates/imports/deletes,
+    user status changes, and search index rebuilds.
+
+--------------------------------------------------------------------------------
+3. POSTGRESQL 18 DATABASE & MIGRATION FROM MONGODB ATLAS
+--------------------------------------------------------------------------------
+Schema defined in backend/src/db/schema.sql and accessed via a centralized
+pg.Pool connection layer in backend/src/config/database.ts (parameterized SQL
+queries and ACID transactions via withTransaction):
+
+- Migrated all data from MongoDB Atlas (18,158 patents, 105,713 inverted index
+  terms, 18 users, 113 refresh sessions, 166 audit logs, 1 search benchmark,
+  1 search index metadata record) while preserving original 24-character hex IDs
+  and password/security-question hashes.
+- Auth & System Tables:
+  * users, user_security_questions, refresh_sessions,
+    email_verification_tokens, password_reset_tokens, audit_logs,
+    search_benchmarks, search_index_metadata
+- Search Engine Table:
+  * inverted_index_terms (term PK, doc_frequency, postings JSONB + GIN index)
+- Normalized Patent Relational Model:
+  * 1:1 entities: patent_master, publication_details, application_details,
+    document_details, legal_status, citation_details, sequence_details,
+    family_details
+  * 1:N & M:N entities: family_member, applicant + patent_applicant,
+    inventor + patent_inventor, priority_details + patent_priority,
+    classification (CPC / IPCR) + patent_classification
+
+--------------------------------------------------------------------------------
+4. CUSTOM INVERTED-INDEX SEARCH ENGINE & MULTI-PROCESS ARCHITECTURE
+--------------------------------------------------------------------------------
+Implemented in backend/src/search/:
+
+- Tokenization & Normalization (tokenizer.ts):
+  * Deterministic lowercase conversion, Unicode NFD diacritic stripping,
+    punctuation splitting, and field-level term frequency extraction across
+    title, abstract, inventors, applicants, classifications (CPC/IPCR), and
+    other identifiers (displayKey, applicationNumber).
+- Persistent Inverted Index (indexService.ts & SearchIndex.ts):
+  * Preloads the 105,713-term dictionary and 18,158-patent sorted universe into
+    memory on startup from inverted_index_terms and search_index_metadata.
+  * Supports full transactional rebuilds and incremental updates on single
+    patent creation or soft deletion.
+- Boolean Query Evaluation & Two-Pointer Posting Ops (booleanQueryParserOptimal.ts,
+  postingListOps.ts):
+  * Recursive-descent AST parser supporting parentheses, NOT, AND (explicit and
+    implicit), and OR with standard operator precedence.
+  * Linear two-pointer sorted posting-list intersection (AND, ordered smallest
+    document-frequency first), union (OR), and difference (NOT).
+- Field-Weighted TF-IDF Ranking (ranking.ts):
+  * Logarithmic TF (1 + log10(count)) and IDF (log10(N / DF)) with field weights
+    (title: 2.0, abstract: 1.0, inventors/applicants/classifications: 0.5,
+    other: 0.2) and deterministic patentId tie-breaking.
+- Spelling Correction / "Did You Mean" (spellingService.ts):
+  * Deterministic Damerau-Levenshtein edit-distance matching over a
+    length-bucketed vocabulary built from the search index, preserving Boolean
+    operators, numeric identifiers, and word casing.
+- Multi-Process Worker Pool (workerPool.ts, searchWorker.ts, ipcTypes.ts):
+  * Persistent pool of OS-level child processes spawned via
+    child_process.fork() (up to 4 workers), each maintaining its own PostgreSQL
+    connection pool and in-memory dictionary.
+  * UUID-tagged IPC requests/responses returning ranked IDs and scores only,
+    with parent-process PostgreSQL hydration, bounded request queueing,
+    automatic worker restarts, and in-process fallback.
+
+--------------------------------------------------------------------------------
+5. PATENT MANAGEMENT, CSV INGESTION & ANALYTICS
+--------------------------------------------------------------------------------
+Implemented in backend/src/controllers/patentController.ts and adminController.ts:
+
+- Single Patent Creation: Zod validation, date normalization (DMY/MDY),
+  duplicate checks across displayKey, lensId, and (jurisdiction +
+  applicationNumber), plus async index update.
+- Bulk CSV Validation & Import: 50MB memory-buffered upload via multer and
+  csv-parse, automatic column/alias mapping against 31 patent attributes,
+  date-ambiguity detection, in-file and DB duplicate checks, and chunked
+  transactional batch inserts.
+- Patent Search, Filtering & Soft Delete: SQL-backed pagination, Boolean/plain
+  search, bibliographic filters (jurisdiction, year range, date ranges,
+  applicant/assignee, inventor, CPC, IPCR, legal status, document type,
+  full-text availability, application/publication/priority numbers), dynamic
+  filter options, soft deletion, and live DB/index/worker telemetry.
+
+--------------------------------------------------------------------------------
+6. FRONTEND APPLICATION (REACT + VITE + TAILWIND CSS)
+--------------------------------------------------------------------------------
+Implemented in frontend/src/:
+
+- Public Pages: LandingPage, LoginPage, RegisterPage, AdminLoginPage,
+  ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage, SearchPerformancePage
+  (in-process vs multi-process latency, throughput & concurrency charts),
+  PrivacyPage, TermsPage.
+- Protected Role Dashboards:
+  * Admin: AdminDashboardPage, UploadPatentsPage, ManagePatentsPage,
+    PatentDetailsPage, AdminLayout (with PostgreSQL 18 / patentfind status card).
+  * Student: StudentDashboardPage (guided keyword & filter search).
+  * Researcher & Attorney: ResearcherDashboardPage, AttorneyDashboardPage
+    (BooleanQueryBuilder, SearchModeSelector, DidYouMeanBanner, PatentCard).
+- Shared Contexts & UI: AuthContext, ThemeContext (light/dark ThemeToggle),
+  ProtectedRoute, PasswordStrength, useSpellCheck hook, axios apiClient with
+  Vite /api proxy to http://localhost:5000.
+
+--------------------------------------------------------------------------------
+7. REGISTERED BACKEND API ROUTES
+--------------------------------------------------------------------------------
+- Root & Diagnostics:
+  * GET  /                          -> API service/status JSON
+  * GET  /health                    -> Health check JSON
+  * GET  /api/dev/status            -> Dev PostgreSQL status & counts
+  * GET  /api/public/search-performance
+  * GET  /api/public/spellcheck
+- Auth (/api/auth):
+  * POST /register, /login, /logout, /refresh, /resend-verification,
+    /forgot-password, /forgot-password/questions,
+    /forgot-password/verify-answers, /reset-password
+  * GET  /verify-email, /me, /security-questions
+  * PUT  /security-questions
+- Patents (/api/patents, authenticated):
+  * GET  /public/search-performance, /spellcheck (public)
+  * GET  /filter-options, /multiprocess, /optimal, /, /:id
+- Admin (/api/admin, ADMIN role required):
+  * GET  /stats, /users, /users/:id
+  * PATCH /users/:id/status
+  * GET  /patents/stats, /patents/metadata, /patents/filter-options,
+    /patents/spellcheck, /patents/multiprocess, /patents/optimal,
+    /patents, /patents/:id
+  * POST /patents/validate-csv, /patents/import-csv, /patents
+  * DELETE /patents/:id
+  * GET  /worker-pool/status, /search-index/status
+  * POST /search-index/rebuild
+
+--------------------------------------------------------------------------------
+8. RUNNING THE PROJECT LOCALLY
+--------------------------------------------------------------------------------
+1. Ensure PostgreSQL 18 is running with database `patentfind` and
+   DATABASE_URL configured in backend/.env.
+2. Backend build & dev server:
+   npm --prefix backend run build
+   npm --prefix backend run dev        (http://localhost:5000)
+3. Frontend dev server:
+   npm --prefix frontend run dev       (http://localhost:5173)
+4. Tests:
+   npm --prefix backend test
+   npm --prefix frontend test
+================================================================================
