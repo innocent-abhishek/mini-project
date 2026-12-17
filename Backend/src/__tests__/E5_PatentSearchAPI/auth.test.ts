@@ -54,7 +54,7 @@ const validStudentGmailPayload = {
   programme: 'UNDERGRADUATE',
   yearOfStudy: 3,
   expectedGraduationYear: 2026,
-  areaOfInterest: 'Artificial Intelligence & Patent Informatics',
+  areaOfInterest: 'Patent Informatics',
 };
 
 // Researcher with ordinary Gmail address
