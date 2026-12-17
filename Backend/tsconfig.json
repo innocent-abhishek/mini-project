@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "lib": ["ES2020"],
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true
+  },
+  "include": ["src/**/*"],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/__tests__/**",
+    "src/engines/E1_DataManagement/scripts/inspectPatentsDetailed.ts",
+    "src/engines/E5_PatentSearchAPI/scripts/testAdminLoginApi.ts",
+    "src/engines/E5_PatentSearchAPI/scripts/testAdminPatentsE2E.ts",
+    "src/scripts/testEmailAndDateSupport.ts",
+    "src/engines/E1_DataManagement/scripts/testQueryBehavior.ts",
+    "src/engines/E5_PatentSearchAPI/scripts/testRoleDashboardsE2E.ts",
+    "src/engines/E1_DataManagement/scripts/verifyDbCleanup.ts"
+  ]
+}
