@@ -36,7 +36,7 @@ const SEARCH_EXAMPLES = [
   { label: 'electric vehicle', query: 'electric vehicle', isBoolean: false },
   { label: 'battery technology', query: 'battery technology', isBoolean: false },
   { label: 'solar AND battery', query: 'solar AND battery', isBoolean: true },
-  { label: 'AI OR machine learning', query: 'AI OR machine learning', isBoolean: true },
+  { label: 'sensor OR actuator', query: 'sensor OR actuator', isBoolean: true },
   { label: 'drone NOT military', query: 'drone NOT military', isBoolean: true },
 ];
 
@@ -263,7 +263,7 @@ export const StudentDashboardPage: React.FC = () => {
                     type="text"
                     value={keyword}
                     onChange={(e) => setKeyword(e.target.value)}
-                    placeholder="Search inventions (e.g. electric vehicle, solar AND battery, AI OR neural network, drone NOT military)..."
+                    placeholder="Search inventions (e.g. electric vehicle, solar AND battery, sensor OR actuator, drone NOT military)..."
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs sm:text-sm text-[var(--color-text-primary)] placeholder-[var(--color-text-secondary)] focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                   />
                   <Search
@@ -435,7 +435,7 @@ export const StudentDashboardPage: React.FC = () => {
               Search Tips for Academic &amp; Project Research
             </h4>
             <p className="text-blue-800/80 dark:text-blue-300/80 leading-relaxed">
-              Patents use formal technical vocabulary. If searching for a project concept like <em>"wireless phone charger"</em>, also try searching for <em>"inductive power transfer"</em> or <em>"electromagnetic resonance"</em>. Use the <strong>Search In</strong> selector to focus your search on Titles or Abstracts. You can also use <strong>AND</strong>, <strong>OR</strong>, and <strong>NOT</strong> operators directly in the search box — for example: <code>solar AND battery</code>, <code>AI OR neural network</code>, or <code>drone NOT military</code>.
+              Patents use formal technical vocabulary. If searching for a project concept like <em>"wireless phone charger"</em>, also try searching for <em>"inductive power transfer"</em> or <em>"electromagnetic resonance"</em>. Use the <strong>Search In</strong> selector to focus your search on Titles or Abstracts. You can also use <strong>AND</strong>, <strong>OR</strong>, and <strong>NOT</strong> operators directly in the search box — for example: <code>solar AND battery</code>, <code>sensor OR actuator</code>, or <code>drone NOT military</code>.
             </p>
           </div>
         </div>
