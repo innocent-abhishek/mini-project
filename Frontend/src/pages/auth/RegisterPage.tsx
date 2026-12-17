@@ -686,7 +686,6 @@ const RegisterPage: React.FC = () => {
             <input
               {...register('firstName')}
               type="text"
-              placeholder="e.g. Aarav"
               disabled={isLoading}
               className={`input-field h-11 text-sm ${errors.firstName ? 'border-red-500' : ''}`}
             />
@@ -701,7 +700,6 @@ const RegisterPage: React.FC = () => {
             <input
               {...register('lastName')}
               type="text"
-              placeholder="e.g. Sharma"
               disabled={isLoading}
               className={`input-field h-11 text-sm ${errors.lastName ? 'border-red-500' : ''}`}
             />
@@ -725,7 +723,6 @@ const RegisterPage: React.FC = () => {
               <input
                 {...register('email')}
                 type="email"
-                placeholder="yourname@gmail.com"
                 disabled={isLoading}
                 className={`input-field h-11 pl-10 text-sm ${errors.email ? 'border-red-500' : ''}`}
               />
@@ -761,7 +758,6 @@ const RegisterPage: React.FC = () => {
                   type="tel"
                   value={phoneNumberInput}
                   onChange={(e) => handlePhoneChange(e.target.value)}
-                  placeholder="9876543210"
                   disabled={isLoading}
                   className={`input-field h-11 pl-10 text-sm ${errors.phone ? 'border-red-500' : ''}`}
                 />
@@ -816,7 +812,6 @@ const RegisterPage: React.FC = () => {
               <input
                 {...register('state')}
                 type="text"
-                placeholder="Enter state or region"
                 disabled={isLoading}
                 className={`input-field h-11 text-sm ${errors.state ? 'border-red-500' : ''}`}
               />
@@ -834,7 +829,6 @@ const RegisterPage: React.FC = () => {
               {...register('city')}
               list="cities-datalist"
               type="text"
-              placeholder={availableCities.length > 0 ? 'Select or type city' : 'e.g. Hubballi'}
               disabled={isLoading}
               className={`input-field h-11 text-sm ${errors.city ? 'border-red-500' : ''}`}
             />
@@ -856,7 +850,6 @@ const RegisterPage: React.FC = () => {
             <input
               {...register('organization')}
               type="text"
-              placeholder="e.g. Research Lab, Corporation, or Law Firm"
               disabled={isLoading}
               className="input-field h-11 text-sm"
             />
@@ -875,7 +868,6 @@ const RegisterPage: React.FC = () => {
                 {...register('password')}
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
-                placeholder="Min 12 characters (uppercase, lowercase, number, symbol)"
                 disabled={isLoading}
                 className={`input-field h-11 pl-10 pr-10 text-sm ${errors.password ? 'border-red-500' : ''}`}
               />
@@ -904,7 +896,6 @@ const RegisterPage: React.FC = () => {
                 {...register('confirmPassword')}
                 type={showConfirmPassword ? 'text' : 'password'}
                 autoComplete="new-password"
-                placeholder="Re-enter your password"
                 disabled={isLoading}
                 className={`input-field h-11 pl-10 pr-10 text-sm ${errors.confirmPassword ? 'border-red-500' : ''}`}
               />
@@ -960,7 +951,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('universityName')}
                   type="text"
-                  placeholder="e.g. KLE Technological University"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.universityName ? 'border-red-500' : ''}`}
                 />
@@ -978,7 +968,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('universityEmail')}
                   type="email"
-                  placeholder="student@gmail.com or university email"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.universityEmail ? 'border-red-500' : ''}`}
                 />
@@ -995,7 +984,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('rollNumber')}
                   type="text"
-                  placeholder="e.g. 01FE21BCS045"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.rollNumber ? 'border-red-500' : ''}`}
                 />
@@ -1012,7 +1000,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('department')}
                   type="text"
-                  placeholder="e.g. Computer Science & Engineering"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.department ? 'border-red-500' : ''}`}
                 />
@@ -1054,7 +1041,6 @@ const RegisterPage: React.FC = () => {
                     type="number"
                     min={1}
                     max={10}
-                    placeholder="3"
                     disabled={isLoading}
                     className={`input-field h-11 text-sm ${errors.yearOfStudy ? 'border-red-500' : ''}`}
                   />
@@ -1072,7 +1058,6 @@ const RegisterPage: React.FC = () => {
                     type="number"
                     min={2020}
                     max={2045}
-                    placeholder="2026"
                     disabled={isLoading}
                     className={`input-field h-11 text-sm ${errors.expectedGraduationYear ? 'border-red-500' : ''}`}
                   />
@@ -1097,7 +1082,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('institution')}
                   type="text"
-                  placeholder="e.g. Indian Institute of Science (IISc)"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.institution ? 'border-red-500' : ''}`}
                 />
@@ -1137,7 +1121,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('researchDepartment')}
                   type="text"
-                  placeholder="e.g. Electronic Systems Engineering"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.researchDepartment ? 'border-red-500' : ''}`}
                 />
@@ -1154,7 +1137,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('primaryDomain')}
                   type="text"
-                  placeholder="e.g. Semiconductor Nanotechnology"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.primaryDomain ? 'border-red-500' : ''}`}
                 />
@@ -1196,7 +1178,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('orcidId')}
                   type="text"
-                  placeholder="0000-0002-1825-0097"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.orcidId ? 'border-red-500' : ''}`}
                 />
@@ -1212,7 +1193,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('institutionalEmail')}
                   type="email"
-                  placeholder="researcher@gmail.com or institution email"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.institutionalEmail ? 'border-red-500' : ''}`}
                 />
@@ -1229,7 +1209,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('researchProfileUrl')}
                   type="url"
-                  placeholder="https://scholar.google.com/citations?..."
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.researchProfileUrl ? 'border-red-500' : ''}`}
                 />
@@ -1254,7 +1233,6 @@ const RegisterPage: React.FC = () => {
                         addSecondaryInterest();
                       }
                     }}
-                    placeholder="Type a research domain or keyword and click Add Tag"
                     disabled={isLoading}
                     className="input-field h-11 text-sm flex-1"
                   />
@@ -1303,7 +1281,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('fullProfessionalName')}
                   type="text"
-                  placeholder="e.g. Adv. Priya Sharma / Attorney Johnathan Miller"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.fullProfessionalName ? 'border-red-500' : ''}`}
                 />
@@ -1320,7 +1297,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('attorneyDesignation')}
                   type="text"
-                  placeholder="e.g. Registered Patent Agent, Partner, Senior Counsel"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.attorneyDesignation ? 'border-red-500' : ''}`}
                 />
@@ -1337,7 +1313,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('jurisdiction')}
                   type="text"
-                  placeholder="e.g. Bar Council of India, USPTO, EPO, UK SRA"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.jurisdiction ? 'border-red-500' : ''}`}
                 />
@@ -1354,7 +1329,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('enrollmentNumber')}
                   type="text"
-                  placeholder="e.g. KAR/1234/2018 or Reg #45210"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.enrollmentNumber ? 'border-red-500' : ''}`}
                 />
@@ -1371,7 +1345,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('registrationState')}
                   type="text"
-                  placeholder="e.g. Karnataka, India / California, USA"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.registrationState ? 'border-red-500' : ''}`}
                 />
@@ -1389,7 +1362,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('lawFirm')}
                   type="text"
-                  placeholder="e.g. Global IP Associates"
                   disabled={isLoading}
                   className="input-field h-11 text-sm"
                 />
@@ -1405,7 +1377,6 @@ const RegisterPage: React.FC = () => {
                   type="number"
                   min={0}
                   max={70}
-                  placeholder="5"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.yearsOfExperience ? 'border-red-500' : ''}`}
                 />
@@ -1423,7 +1394,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('professionalEmail')}
                   type="email"
-                  placeholder="attorney@gmail.com or counsel@lawfirm.com"
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.professionalEmail ? 'border-red-500' : ''}`}
                 />
@@ -1441,7 +1411,6 @@ const RegisterPage: React.FC = () => {
                 <input
                   {...register('attorneyProfileUrl')}
                   type="url"
-                  placeholder="https://linkedin.com/in/..."
                   disabled={isLoading}
                   className={`input-field h-11 text-sm ${errors.attorneyProfileUrl ? 'border-red-500' : ''}`}
                 />
@@ -1556,7 +1525,6 @@ const RegisterPage: React.FC = () => {
                         setSecurityQuestions(updated);
                         setSecurityQuestionsError('');
                       }}
-                      placeholder={`Enter your answer for question #${idx + 1} (case-insensitive)`}
                       disabled={isLoading}
                       className="input-field text-xs sm:text-sm h-10 w-full"
                     />

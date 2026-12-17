@@ -31,6 +31,25 @@ describe('RegisterPage UI and Role Switching Tests', () => {
     );
   };
 
+  const getInputByName = (name: string) => {
+    const input = document.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+    if (!input) throw new Error(`Input named "${name}" was not found`);
+    return input;
+  };
+
+  const getPhoneInput = () => {
+    const input = document.querySelector<HTMLInputElement>('input[type="tel"]');
+    if (!input) throw new Error('Phone input was not found');
+    return input;
+  };
+
+  const getSecurityAnswerInput = (index: number) => {
+    const label = screen.getByText(new RegExp(`Answer to Question #${index}`));
+    const input = label.parentElement?.querySelector<HTMLInputElement>('input');
+    if (!input) throw new Error(`Security answer input ${index} was not found`);
+    return input;
+  };
+
   it('renders with centered layout container and stakeholder role tabs', () => {
     renderRegisterPage();
 
@@ -45,17 +64,17 @@ describe('RegisterPage UI and Role Switching Tests', () => {
     renderRegisterPage();
 
     // Student is active by default
-    expect(screen.getByPlaceholderText(/KLE Technological University/i)).toBeInTheDocument();
+    expect(getInputByName('universityName')).toBeInTheDocument();
     expect(screen.queryByText(/Area of Interest/i)).not.toBeInTheDocument();
-    expect(screen.queryByPlaceholderText(/Advanced Materials, Clean Energy/i)).not.toBeInTheDocument();
+    expect(document.querySelector('input[name="areaOfInterest"]')).toBeNull();
   });
 
   it('displays Student fields by default and switches to Researcher cleanly', () => {
     renderRegisterPage();
 
     // Verify student fields are visible
-    const universityInput = screen.getByPlaceholderText(/KLE Technological University/i);
-    const rollNumberInput = screen.getByPlaceholderText(/01FE21BCS045/i);
+    const universityInput = getInputByName('universityName');
+    const rollNumberInput = getInputByName('rollNumber');
     expect(universityInput).toBeInTheDocument();
     expect(rollNumberInput).toBeInTheDocument();
 
@@ -68,13 +87,13 @@ describe('RegisterPage UI and Role Switching Tests', () => {
     fireEvent.click(researcherTab);
 
     // Verify Student fields are unmounted/cleared
-    expect(screen.queryByPlaceholderText(/KLE Technological University/i)).not.toBeInTheDocument();
-    expect(screen.queryByPlaceholderText(/01FE21BCS045/i)).not.toBeInTheDocument();
+    expect(document.querySelector('input[name="universityName"]')).toBeNull();
+    expect(document.querySelector('input[name="rollNumber"]')).toBeNull();
 
     // Verify Researcher fields are now displayed
-    expect(screen.getByPlaceholderText(/Indian Institute of Science/i)).toBeInTheDocument();
+    expect(getInputByName('institution')).toBeInTheDocument();
     expect(screen.getByText('Research Designation')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/Semiconductor Nanotechnology/i)).toBeInTheDocument();
+    expect(getInputByName('primaryDomain')).toBeInTheDocument();
   });
 
   it('switches from Researcher to Attorney cleanly and clears Researcher fields', () => {
@@ -85,7 +104,7 @@ describe('RegisterPage UI and Role Switching Tests', () => {
     fireEvent.click(researcherTab);
 
     // Enter Researcher details
-    const institutionInput = screen.getByPlaceholderText(/Indian Institute of Science/i);
+    const institutionInput = getInputByName('institution');
     fireEvent.change(institutionInput, { target: { value: 'Indian Institute of Science' } });
 
     // Switch to Attorney
@@ -93,13 +112,13 @@ describe('RegisterPage UI and Role Switching Tests', () => {
     fireEvent.click(attorneyTab);
 
     // Verify Researcher fields are cleared/unmounted
-    expect(screen.queryByPlaceholderText(/Indian Institute of Science/i)).not.toBeInTheDocument();
+    expect(document.querySelector('input[name="institution"]')).toBeNull();
     expect(screen.queryByText('Research Designation')).not.toBeInTheDocument();
 
     // Verify Attorney fields are displayed
-    expect(screen.getByPlaceholderText(/Adv\. Priya Sharma/i)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/Bar Council of India/i)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/KAR\/1234\/2018/i)).toBeInTheDocument();
+    expect(getInputByName('fullProfessionalName')).toBeInTheDocument();
+    expect(getInputByName('jurisdiction')).toBeInTheDocument();
+    expect(getInputByName('enrollmentNumber')).toBeInTheDocument();
   });
 
   it('switches from Attorney to Student cleanly and clears Attorney fields', () => {
@@ -110,7 +129,7 @@ describe('RegisterPage UI and Role Switching Tests', () => {
     fireEvent.click(attorneyTab);
 
     // Enter Attorney details
-    const attorneyNameInput = screen.getByPlaceholderText(/Adv\. Priya Sharma/i);
+    const attorneyNameInput = getInputByName('fullProfessionalName');
     fireEvent.change(attorneyNameInput, { target: { value: 'Adv. Priya Sharma' } });
 
     // Switch back to Student
@@ -118,10 +137,10 @@ describe('RegisterPage UI and Role Switching Tests', () => {
     fireEvent.click(studentTab);
 
     // Verify Attorney fields are removed
-    expect(screen.queryByPlaceholderText(/Adv\. Priya Sharma/i)).not.toBeInTheDocument();
+    expect(document.querySelector('input[name="fullProfessionalName"]')).toBeNull();
 
     // Verify Student fields are back and fresh
-    const universityInput = screen.getByPlaceholderText(/KLE Technological University/i) as HTMLInputElement;
+    const universityInput = getInputByName('universityName');
     expect(universityInput).toBeInTheDocument();
     expect(universityInput.value).toBe('');
   });
@@ -130,10 +149,10 @@ describe('RegisterPage UI and Role Switching Tests', () => {
     renderRegisterPage();
 
     // Populate common account fields
-    const firstNameInput = screen.getByPlaceholderText(/e\.g\. Aarav/i);
-    const lastNameInput = screen.getByPlaceholderText(/e\.g\. Sharma/i);
-    const emailInput = screen.getByPlaceholderText(/yourname@gmail\.com/i);
-    const orgInput = screen.getByPlaceholderText(/Research Lab, Corporation/i);
+    const firstNameInput = getInputByName('firstName');
+    const lastNameInput = getInputByName('lastName');
+    const emailInput = getInputByName('email');
+    const orgInput = getInputByName('organization');
 
     fireEvent.change(firstNameInput, { target: { value: 'Kavita' } });
     fireEvent.change(lastNameInput, { target: { value: 'Patil' } });
@@ -144,34 +163,26 @@ describe('RegisterPage UI and Role Switching Tests', () => {
     fireEvent.click(screen.getByRole('button', { name: /researcher\s+domain/i }));
 
     // Verify common fields are still intact
-    expect((screen.getByPlaceholderText(/e\.g\. Aarav/i) as HTMLInputElement).value).toBe('Kavita');
-    expect((screen.getByPlaceholderText(/e\.g\. Sharma/i) as HTMLInputElement).value).toBe('Patil');
-    expect((screen.getByPlaceholderText(/yourname@gmail\.com/i) as HTMLInputElement).value).toBe(
-      'kavita.patil@gmail.com'
-    );
-    expect((screen.getByPlaceholderText(/Research Lab, Corporation/i) as HTMLInputElement).value).toBe(
-      'Tech Innovations Ltd'
-    );
+    expect(getInputByName('firstName').value).toBe('Kavita');
+    expect(getInputByName('lastName').value).toBe('Patil');
+    expect(getInputByName('email').value).toBe('kavita.patil@gmail.com');
+    expect(getInputByName('organization').value).toBe('Tech Innovations Ltd');
 
     // Switch to Attorney
     fireEvent.click(screen.getByRole('button', { name: /attorney\s+bar/i }));
 
     // Verify common fields are still intact
-    expect((screen.getByPlaceholderText(/e\.g\. Aarav/i) as HTMLInputElement).value).toBe('Kavita');
-    expect((screen.getByPlaceholderText(/e\.g\. Sharma/i) as HTMLInputElement).value).toBe('Patil');
-    expect((screen.getByPlaceholderText(/yourname@gmail\.com/i) as HTMLInputElement).value).toBe(
-      'kavita.patil@gmail.com'
-    );
-    expect((screen.getByPlaceholderText(/Research Lab, Corporation/i) as HTMLInputElement).value).toBe(
-      'Tech Innovations Ltd'
-    );
+    expect(getInputByName('firstName').value).toBe('Kavita');
+    expect(getInputByName('lastName').value).toBe('Patil');
+    expect(getInputByName('email').value).toBe('kavita.patil@gmail.com');
+    expect(getInputByName('organization').value).toBe('Tech Innovations Ltd');
 
     // Switch back to Student
     fireEvent.click(screen.getByRole('button', { name: /student\s+academic/i }));
 
     // Verify common fields are still intact
-    expect((screen.getByPlaceholderText(/e\.g\. Aarav/i) as HTMLInputElement).value).toBe('Kavita');
-    expect((screen.getByPlaceholderText(/e\.g\. Sharma/i) as HTMLInputElement).value).toBe('Patil');
+    expect(getInputByName('firstName').value).toBe('Kavita');
+    expect(getInputByName('lastName').value).toBe('Patil');
   });
 
   it('submits only role-specific fields and isolates payload from other roles', async () => {
@@ -182,27 +193,27 @@ describe('RegisterPage UI and Role Switching Tests', () => {
     renderRegisterPage();
 
     // Fill common account fields
-    fireEvent.change(screen.getByPlaceholderText(/e\.g\. Aarav/i), { target: { value: 'Rohan' } });
-    fireEvent.change(screen.getByPlaceholderText(/e\.g\. Sharma/i), { target: { value: 'Verma' } });
-    fireEvent.change(screen.getByPlaceholderText(/yourname@gmail\.com/i), {
+    fireEvent.change(getInputByName('firstName'), { target: { value: 'Rohan' } });
+    fireEvent.change(getInputByName('lastName'), { target: { value: 'Verma' } });
+    fireEvent.change(getInputByName('email'), {
       target: { value: 'rohan.verma@gmail.com' },
     });
-    fireEvent.change(screen.getByPlaceholderText(/9876543210/i), { target: { value: '9876543210' } });
-    fireEvent.change(screen.getByPlaceholderText(/Select or type city|Hubballi/i), {
+    fireEvent.change(getPhoneInput(), { target: { value: '9876543210' } });
+    fireEvent.change(getInputByName('city'), {
       target: { value: 'Hubballi' },
     });
-    fireEvent.change(screen.getByPlaceholderText(/Min 12 characters/i), {
+    fireEvent.change(getInputByName('password'), {
       target: { value: 'SecurePass@2026!' },
     });
-    fireEvent.change(screen.getByPlaceholderText(/Re-enter your password/i), {
+    fireEvent.change(getInputByName('confirmPassword'), {
       target: { value: 'SecurePass@2026!' },
     });
 
     // First, enter some student information while in STUDENT tab
-    fireEvent.change(screen.getByPlaceholderText(/KLE Technological University/i), {
+    fireEvent.change(getInputByName('universityName'), {
       target: { value: 'Old University' },
     });
-    fireEvent.change(screen.getByPlaceholderText(/01FE21BCS045/i), {
+    fireEvent.change(getInputByName('rollNumber'), {
       target: { value: 'OLD-ROLL-123' },
     });
 
@@ -210,7 +221,7 @@ describe('RegisterPage UI and Role Switching Tests', () => {
     fireEvent.click(screen.getByRole('button', { name: /researcher\s+domain/i }));
 
     // Fill Researcher fields
-    fireEvent.change(screen.getByPlaceholderText(/Indian Institute of Science/i), {
+    fireEvent.change(getInputByName('institution'), {
       target: { value: 'National Research Lab' },
     });
     // Select research designation
@@ -223,10 +234,10 @@ describe('RegisterPage UI and Role Switching Tests', () => {
       target: { value: 'RESEARCH_SCHOLAR' },
     });
 
-    fireEvent.change(screen.getByPlaceholderText(/Electronic Systems Engineering/i), {
+    fireEvent.change(getInputByName('researchDepartment'), {
       target: { value: 'Quantum Computing' },
     });
-    fireEvent.change(screen.getByPlaceholderText(/Semiconductor Nanotechnology/i), {
+    fireEvent.change(getInputByName('primaryDomain'), {
       target: { value: 'Quantum Algorithms' },
     });
 
@@ -244,7 +255,7 @@ describe('RegisterPage UI and Role Switching Tests', () => {
 
     // Fill the 5 security question answers
     for (let i = 1; i <= 5; i++) {
-      fireEvent.change(screen.getByPlaceholderText(new RegExp(`Enter your answer for question #${i}`, 'i')), {
+      fireEvent.change(getSecurityAnswerInput(i), {
         target: { value: `Test Security Answer ${i}` },
       });
     }

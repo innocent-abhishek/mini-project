@@ -244,7 +244,6 @@ const ForgotPasswordPage: React.FC = () => {
                 type={showPassword ? 'text' : 'password'}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="At least 12 characters"
                 disabled={isLoading}
                 className="input-field pl-10 pr-10 text-sm"
               />
@@ -272,7 +271,6 @@ const ForgotPasswordPage: React.FC = () => {
                 type={showConfirmPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-enter your new password"
                 disabled={isLoading}
                 className="input-field pl-10 pr-10 text-sm"
               />
@@ -365,7 +363,6 @@ const ForgotPasswordPage: React.FC = () => {
                     setAnswers(updated);
                     setErrorMessage('');
                   }}
-                  placeholder={`Enter your answer for question #${idx + 1}`}
                   disabled={isLoading}
                   className="input-field text-xs sm:text-sm h-10 w-full"
                 />
@@ -459,7 +456,6 @@ const ForgotPasswordPage: React.FC = () => {
                 setHasNoQuestionsError(false);
               }}
               autoComplete="email"
-              placeholder="name@university.edu or attorney@gmail.com"
               disabled={isLoading}
               className="input-field pl-10 text-sm w-full"
             />

@@ -31,12 +31,30 @@ describe('ForgotPasswordPage Security-Questions-Based Password Recovery', () => 
     );
   };
 
+  const getEmailInput = () => {
+    const input = document.querySelector<HTMLInputElement>('input[type="email"]');
+    if (!input) throw new Error('Email input was not found');
+    return input;
+  };
+
+  const getSecurityAnswerInput = (index: number) => {
+    const input = document.querySelectorAll<HTMLInputElement>('input[type="text"]')[index - 1];
+    if (!input) throw new Error(`Security answer input ${index} was not found`);
+    return input;
+  };
+
+  const getPasswordInput = (index: number) => {
+    const input = document.querySelectorAll<HTMLInputElement>('input[type="password"]')[index - 1];
+    if (!input) throw new Error(`Password input ${index} was not found`);
+    return input;
+  };
+
   it('renders Step 1 with email input and no-email-required security notice', () => {
     renderForgotPasswordPage();
 
     expect(screen.getByText('Recover Your Account')).toBeInTheDocument();
     expect(screen.getByText('Step 1 of 3')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/name@university.edu or attorney@gmail.com/i)).toBeInTheDocument();
+    expect(getEmailInput()).toBeInTheDocument();
     expect(screen.getByText(/No Email Required for Reset/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Continue to Security Questions/i })).toBeInTheDocument();
   });
@@ -54,7 +72,7 @@ describe('ForgotPasswordPage Security-Questions-Based Password Recovery', () => 
 
     renderForgotPasswordPage();
 
-    const emailInput = screen.getByPlaceholderText(/name@university.edu or attorney@gmail.com/i);
+    const emailInput = getEmailInput();
     fireEvent.change(emailInput, { target: { value: 'legacy@example.com' } });
     fireEvent.click(screen.getByRole('button', { name: /Continue to Security Questions/i }));
 
@@ -80,7 +98,7 @@ describe('ForgotPasswordPage Security-Questions-Based Password Recovery', () => 
 
     renderForgotPasswordPage();
 
-    const emailInput = screen.getByPlaceholderText(/name@university.edu or attorney@gmail.com/i);
+    const emailInput = getEmailInput();
     fireEvent.change(emailInput, { target: { value: 'user@example.com' } });
     fireEvent.click(screen.getByRole('button', { name: /Continue to Security Questions/i }));
 
@@ -110,7 +128,7 @@ describe('ForgotPasswordPage Security-Questions-Based Password Recovery', () => 
 
     renderForgotPasswordPage();
 
-    const emailInput = screen.getByPlaceholderText(/name@university.edu or attorney@gmail.com/i);
+    const emailInput = getEmailInput();
     fireEvent.change(emailInput, { target: { value: 'user@example.com' } });
     fireEvent.click(screen.getByRole('button', { name: /Continue to Security Questions/i }));
 
@@ -131,7 +149,7 @@ describe('ForgotPasswordPage Security-Questions-Based Password Recovery', () => 
 
     // Fill answers with one wrong
     for (let i = 1; i <= 5; i++) {
-      fireEvent.change(screen.getByPlaceholderText(new RegExp(`Enter your answer for question #${i}`, 'i')), {
+      fireEvent.change(getSecurityAnswerInput(i), {
         target: { value: `Answer ${i}` },
       });
     }
@@ -163,7 +181,7 @@ describe('ForgotPasswordPage Security-Questions-Based Password Recovery', () => 
     renderForgotPasswordPage();
 
     // Submit email
-    fireEvent.change(screen.getByPlaceholderText(/name@university.edu or attorney@gmail.com/i), {
+    fireEvent.change(getEmailInput(), {
       target: { value: 'user@example.com' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Continue to Security Questions/i }));
@@ -182,7 +200,7 @@ describe('ForgotPasswordPage Security-Questions-Based Password Recovery', () => 
 
     // Fill 5 answers
     for (let i = 1; i <= 5; i++) {
-      fireEvent.change(screen.getByPlaceholderText(new RegExp(`Enter your answer for question #${i}`, 'i')), {
+      fireEvent.change(getSecurityAnswerInput(i), {
         target: { value: `Correct Answer ${i}` },
       });
     }
@@ -203,10 +221,10 @@ describe('ForgotPasswordPage Security-Questions-Based Password Recovery', () => 
       },
     });
 
-    fireEvent.change(screen.getByPlaceholderText(/At least 12 characters/i), {
+    fireEvent.change(getPasswordInput(1), {
       target: { value: 'SecureNewPassword123!' },
     });
-    fireEvent.change(screen.getByPlaceholderText(/Re-enter your new password/i), {
+    fireEvent.change(getPasswordInput(2), {
       target: { value: 'SecureNewPassword123!' },
     });
 

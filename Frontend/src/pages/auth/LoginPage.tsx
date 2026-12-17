@@ -172,7 +172,6 @@ const LoginPage: React.FC = () => {
               {...register('email')}
               type="email"
               autoComplete="email"
-              placeholder="e.g. name@university.edu"
               disabled={isLoading}
               className={`input-field pl-10 text-sm ${
                 errors.email ? 'border-red-500 focus:ring-red-500' : ''
@@ -205,7 +204,6 @@ const LoginPage: React.FC = () => {
               {...register('password')}
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
-              placeholder="Enter your password"
               disabled={isLoading}
               className={`input-field pl-10 pr-10 text-sm ${
                 errors.password ? 'border-red-500 focus:ring-red-500' : ''
