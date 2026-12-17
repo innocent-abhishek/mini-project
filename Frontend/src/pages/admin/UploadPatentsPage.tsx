@@ -404,7 +404,7 @@ const UploadPatentsPage: React.FC = () => {
                       value={singleForm.title}
                       onChange={handleSingleChange}
                       required
-                      placeholder="e.g. Deep Neural Network Optimization for Real-Time Edge Processing"
+                      placeholder="e.g. High-Speed Edge Processing Optimization"
                       className="input-field"
                     />
                   </div>
