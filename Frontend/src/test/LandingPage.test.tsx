@@ -30,7 +30,7 @@ describe('LandingPage UI Component Tests', () => {
     const searchInput = screen.getByPlaceholderText(/Search patents, inventors, technology areas.../i);
     expect(searchInput).toBeInTheDocument();
 
-    expect(screen.getByText('Artificial Intelligence')).toBeInTheDocument();
+    expect(screen.getByText('Advanced Materials')).toBeInTheDocument();
     expect(screen.getByText('Renewable Energy')).toBeInTheDocument();
     expect(screen.getByText('Blockchain')).toBeInTheDocument();
     expect(screen.getByText('Healthcare')).toBeInTheDocument();

@@ -47,7 +47,7 @@ describe('RegisterPage UI and Role Switching Tests', () => {
     // Student is active by default
     expect(screen.getByPlaceholderText(/KLE Technological University/i)).toBeInTheDocument();
     expect(screen.queryByText(/Area of Interest/i)).not.toBeInTheDocument();
-    expect(screen.queryByPlaceholderText(/Machine Learning, Clean Energy/i)).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText(/Advanced Materials, Clean Energy/i)).not.toBeInTheDocument();
   });
 
   it('displays Student fields by default and switches to Researcher cleanly', () => {
