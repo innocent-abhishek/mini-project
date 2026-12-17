@@ -87,7 +87,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({
             <div className="relative z-10">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-medium text-blue-200 mb-6">
                 <Sparkles size={14} className="text-blue-300" />
-                <span>Next-Generation Patent Platform</span>
+                <span>Patent Research Platform</span>
               </div>
               <h2 className="text-3xl font-extrabold tracking-tight leading-tight text-white mb-4">
                 Empowering Researchers, Students & IP Attorneys
